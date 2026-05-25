@@ -1,6 +1,6 @@
 #pragma once
-#include <stdint.h>
 #include <array>
+#include <stdint.h>
 
 constexpr const uint32_t TIME_MID_SHIFT = 32;
 constexpr const uint32_t TIME_HIGH_SHIFT = 52;

@@ -9,7 +9,7 @@
 enum class uuid_version {
   version_1 = 0x1, // Time-based
   version_4 = 0x4, // Random-based
-  version_7 = 0x7 // Time-ordered (Epoch timestamp)
+  version_7 = 0x7  // Time-ordered (Epoch timestamp)
 };
 
 // 2. Base template (Primary template)
@@ -61,17 +61,16 @@ to_bytes(const uuid<V> &u) noexcept {
   return buffer;
 }
 
-template <uuid_version V>
-struct std::hash<uuid<V>> {
-    std::size_t operator()(const uuid<V>& u) const noexcept {
-        auto bytes = to_bytes(u);
-        std::size_t hash_val = 14695981039346656037ULL;
-        for (uint8_t byte : bytes) {
-            hash_val ^= byte;
-            hash_val *= 1099511628211ULL;
-        }
-        return hash_val;
+template <uuid_version V> struct std::hash<uuid<V>> {
+  std::size_t operator()(const uuid<V> &u) const noexcept {
+    auto bytes = to_bytes(u);
+    std::size_t hash_val = 14695981039346656037ULL;
+    for (uint8_t byte : bytes) {
+      hash_val ^= byte;
+      hash_val *= 1099511628211ULL;
     }
+    return hash_val;
+  }
 };
 
 // Specialization for Version 1 (Time-based)
@@ -133,4 +132,3 @@ template <> struct uuid<uuid_version::version_7> {
 };
 
 inline constexpr auto NULL_UUID = uuid<uuid_version::version_4>{};
-
