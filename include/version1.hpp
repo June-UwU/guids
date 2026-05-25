@@ -1,3 +1,4 @@
+#pragma once
 #include "guid.hpp"
 #include <stdint.h>
 
