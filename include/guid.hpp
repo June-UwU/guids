@@ -8,6 +8,7 @@
 // 1. Define supported UUID versions
 enum class uuid_version {
   version_1 = 0x1, // Time-based
+  version_3 = 0x3, // MD5 Based guid
   version_4 = 0x4, // Random-based
   version_7 = 0x7  // Time-ordered (Epoch timestamp)
 };
@@ -50,6 +51,23 @@ to_bytes(const uuid<V> &u) noexcept {
     buffer[8] = u.clock_seq_hi_and_reserved;
     buffer[9] = u.clock_seq_low;
     std::memcpy(buffer.data() + 10, u.node.data(), 6);
+  } else if constexpr (V == uuid_version::version_3) {
+    buffer[0] = static_cast<uint8_t>(u.md5_high >> 24);
+    buffer[1] = static_cast<uint8_t>(u.md5_high >> 16);
+    buffer[2] = static_cast<uint8_t>(u.md5_high >> 8);
+    buffer[3] = static_cast<uint8_t>(u.md5_high);
+    buffer[4] = static_cast<uint8_t>(u.md5_high_tail >> 8);
+    buffer[5] = static_cast<uint8_t>(u.md5_high_tail);
+    buffer[6] = static_cast<uint8_t>(u.md5_mid_and_version >> 8);
+    buffer[7] = static_cast<uint8_t>(u.md5_mid_and_version);
+    buffer[8] = static_cast<uint8_t>(u.md5_low_and_variant >> 24);
+    buffer[9] = static_cast<uint8_t>(u.md5_low_and_variant >> 16);
+    buffer[10] = static_cast<uint8_t>(u.md5_low_and_variant >> 8);
+    buffer[11] = static_cast<uint8_t>(u.md5_low_and_variant);
+    buffer[12] = static_cast<uint8_t>(u.md5_low >> 24);
+    buffer[13] = static_cast<uint8_t>(u.md5_low >> 16);
+    buffer[14] = static_cast<uint8_t>(u.md5_low >> 8);
+    buffer[15] = static_cast<uint8_t>(u.md5_low);
   } else if constexpr (V == uuid_version::version_4) {
     buffer = u.bytes;
   } else if constexpr (V == uuid_version::version_7) {
@@ -83,6 +101,26 @@ template <> struct uuid<uuid_version::version_1> {
   std::array<uint8_t, 6> node{};
 
   static constexpr uuid_version current_version = uuid_version::version_1;
+
+  template <uuid_version OtherV>
+  auto operator<=>(const uuid<OtherV> &other) const noexcept {
+    return to_bytes(*this) <=> to_bytes(other);
+  }
+
+  template <uuid_version OtherV>
+  bool operator==(const uuid<OtherV> &other) const noexcept {
+    return to_bytes(*this) == to_bytes(other);
+  }
+};
+
+template <> struct uuid<uuid_version::version_3> {
+  uint32_t md5_high;
+  uint16_t md5_high_tail;
+  uint16_t md5_mid_and_version;
+  uint32_t md5_low_and_variant;
+  uint32_t md5_low;
+
+  static constexpr uuid_version current_version = uuid_version::version_3;
 
   template <uuid_version OtherV>
   auto operator<=>(const uuid<OtherV> &other) const noexcept {
