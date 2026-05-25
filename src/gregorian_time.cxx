@@ -1,18 +1,18 @@
 #include "gregorian_time.hpp"
 #include <array>
+#include <atomic>
 #include <cstdint>
 #include <cstring>
+#include <iomanip>
 #include <iostream>
-#include <time.h>
-#include<iomanip>
 #include <net/if.h>
 #include <sys/ioctl.h>
 #include <sys/random.h>
 #include <sys/socket.h>
+#include <time.h>
 #include <unistd.h>
-#include <atomic>
 
-#define CLOCK_SEQ_MASK 0x3FF;
+#define CLOCK_SEQ_MASK 0x3FF
 
 static std::atomic<uint16_t> g_clock_seq = 0;
 static std::atomic<uint64_t> g_last_time_stamp = 0;
@@ -22,8 +22,8 @@ void initialize_clock_sequence() {
   uint16_t random_value{};
 
   ssize_t bytes_got = getrandom(&random_value, sizeof(random_value), 0);
-  if(bytes_got != sizeof(random_value)) {
-    random_value = (uint16_t) rand();
+  if (bytes_got != sizeof(random_value)) {
+    random_value = (uint16_t)rand();
   }
 
   g_clock_seq = random_value & CLOCK_SEQ_MASK;
@@ -31,14 +31,16 @@ void initialize_clock_sequence() {
 }
 
 uint16_t get_next_clock_seq(uint64_t current_time_stamp) {
-  if(!clock_initialized) {
+  if (!clock_initialized) {
     initialize_clock_sequence();
   }
 
-  uint64_t prev_time_stamp = g_last_time_stamp.exchange(current_time_stamp, std::memory_order_relaxed);
+  uint64_t prev_time_stamp =
+      g_last_time_stamp.exchange(current_time_stamp, std::memory_order_relaxed);
 
-  if(prev_time_stamp != 0 && current_time_stamp <= prev_time_stamp) {
-    g_clock_seq = (g_clock_seq.fetch_add(1,std::memory_order_relaxed) + 1) & CLOCK_SEQ_MASK;
+  if (prev_time_stamp != 0 && current_time_stamp <= prev_time_stamp) {
+    g_clock_seq = (g_clock_seq.fetch_add(1, std::memory_order_relaxed) + 1) &
+                  CLOCK_SEQ_MASK;
   }
 
   return g_clock_seq;
@@ -73,9 +75,7 @@ inline std::array<uint8_t, 6> get_random_node() {
 }
 
 #if defined(NODE_USE_RANDOM)
-std::array<uint8_t, 6> get_node_value() {
-  return get_random_node();
-}
+std::array<uint8_t, 6> get_node_value() { return get_random_node(); }
 #else
 std::array<uint8_t, 6> get_node_value() {
   std::array<uint8_t, 6> node_array{};
