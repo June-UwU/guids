@@ -130,8 +130,7 @@ md5_hash generate_md5_hash(const std::vector<int8_t> &message) {
   return hash;
 }
 
-md5_hash generate_md5_hash(const std::string& message) {
+md5_hash generate_md5_hash(const std::string &message) {
   std::vector<int8_t> data = to_byte_vector(message);
   return generate_md5_hash(data);
 }
-
